@@ -12,7 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeItem;
 
@@ -29,6 +29,7 @@ public class ClientUtil {
         CompoundTag wrapper = new CompoundTag();
         wrapper.putString("uuid", marker.getUuid().toString());
 
+        new DeleteMarkerPacket()
         minecraft.player.connection.send(new ServerboundCustomPayloadPacket(DeleteMarkerPacket.DELETE_MARKER_PACKET,
                 new FriendlyByteBuf(Unpooled.buffer()).writeNbt(wrapper)));
     }

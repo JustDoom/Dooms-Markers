@@ -38,10 +38,10 @@ public class PositionUtil {
     }
 
     public static Vec3 getWorldPosFromDecoration(MapItemSavedData mapData, MapDecoration decoration) {
-        byte x = decoration.getX();
-        byte z = decoration.getY();
+        byte x = decoration.x();
+        byte z = decoration.y();
 
-        if (decoration.getType() == MapDecoration.Type.PLAYER_OFF_MAP || decoration.getType() == MapDecoration.Type.PLAYER_OFF_LIMITS) {
+        if (decoration.type() == MapDecoration.Type.PLAYER_OFF_MAP || decoration.getType() == MapDecoration.Type.PLAYER_OFF_LIMITS) {
             throw new IllegalArgumentException("Cannot reverse clamped decoration: position is out of map bounds");
         }
 

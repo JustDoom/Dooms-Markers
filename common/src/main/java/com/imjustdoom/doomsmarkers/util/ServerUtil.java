@@ -18,7 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 public class ServerUtil {
     public static void sendMarkerToPlayer(ServerPlayer player, Marker marker) {
         try {
-            Tag encodedMarker = Marker.CODEC.encodeStart(NbtOps.INSTANCE, marker).getOrThrow(false, null);
+            Tag encodedMarker = Marker.CODEC.encodeStart(NbtOps.INSTANCE, marker).getOrThrow();
 
             CompoundTag wrapper = new CompoundTag();
             wrapper.put("data", encodedMarker);
@@ -34,7 +34,7 @@ public class ServerUtil {
 
     public static void removeMarkerFromPlayer(ServerPlayer player, Marker marker) {
         try {
-            Tag encodedMarker = Marker.CODEC.encodeStart(NbtOps.INSTANCE, marker).getOrThrow(false, null);
+            Tag encodedMarker = Marker.CODEC.encodeStart(NbtOps.INSTANCE, marker).getOrThrow();
 
             CompoundTag wrapper = new CompoundTag();
             wrapper.put("data", encodedMarker);

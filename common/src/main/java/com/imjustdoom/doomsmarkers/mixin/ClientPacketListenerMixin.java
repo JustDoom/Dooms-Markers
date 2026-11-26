@@ -3,19 +3,20 @@ package com.imjustdoom.doomsmarkers.mixin;
 import com.imjustdoom.doomsmarkers.network.PacketHandler;
 import com.imjustdoom.doomsmarkers.network.PacketRegistry;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 @Mixin(value = ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin {
-    @Inject(method = "handleCustomPayload", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/game/ClientboundCustomPayloadPacket;getData()Lnet/minecraft/network/FriendlyByteBuf;", shift = At.Shift.AFTER), locals = LocalCapture.CAPTURE_FAILHARD, cancellable = true)
-    public void handleMyPackets(ClientboundCustomPayloadPacket packet, CallbackInfo ci, ResourceLocation location, FriendlyByteBuf friendlyByteBuf) {
+    @Inject(method = "handleUnknownCustomPayload", at = @At("HEAD"), cancellable = true)
+    public void handleMyPackets(CustomPacketPayload packet, CallbackInfo ci) {
+        switch (packet) {
+            case
+        }
+
         if (!location.getNamespace().equals("doomsmarkers")) {
             return;
         }
