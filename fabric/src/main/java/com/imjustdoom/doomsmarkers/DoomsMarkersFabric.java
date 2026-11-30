@@ -5,7 +5,7 @@ import com.imjustdoom.doomsmarkers.command.argument.MarkerArgument;
 import com.imjustdoom.doomsmarkers.command.argument.MarkerArgumentInfo;
 import com.imjustdoom.doomsmarkers.command.argument.MarkerLiteArgument;
 import com.imjustdoom.doomsmarkers.command.argument.MarkerLiteArgumentInfo;
-import com.imjustdoom.doomsmarkers.network.packet.SyncMarkerPacket;
+import com.imjustdoom.doomsmarkers.network.listener.SyncMarkerPacket;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;

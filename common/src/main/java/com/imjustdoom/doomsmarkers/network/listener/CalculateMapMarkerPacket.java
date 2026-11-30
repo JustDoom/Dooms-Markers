@@ -1,4 +1,4 @@
-package com.imjustdoom.doomsmarkers.network.packet;
+package com.imjustdoom.doomsmarkers.network.listener;
 
 import com.imjustdoom.doomsmarkers.*;
 import com.imjustdoom.doomsmarkers.network.PacketHandler;
@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 public class CalculateMapMarkerPacket implements PacketHandler {
-    public static final ResourceLocation CALCULATE_MAP_MARKER_PACKET = new ResourceLocation("doomsmarkers", "calculate_map");
+    public static final ResourceLocation CALCULATE_MAP_MARKER_PACKET = ResourceLocation.fromNamespaceAndPath("doomsmarkers", "calculate_map");
 
     @Override
     public ResourceLocation getId() {

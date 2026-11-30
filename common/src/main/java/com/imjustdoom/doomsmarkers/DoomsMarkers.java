@@ -1,7 +1,7 @@
 package com.imjustdoom.doomsmarkers;
 
 import com.imjustdoom.doomsmarkers.network.PacketRegistry;
-import com.imjustdoom.doomsmarkers.network.packet.*;
+import com.imjustdoom.doomsmarkers.network.listener.*;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Logger;

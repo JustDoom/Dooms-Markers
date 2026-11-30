@@ -1,6 +1,6 @@
 package com.imjustdoom.doomsmarkers;
 
-import com.imjustdoom.doomsmarkers.network.packet.SyncMarkerPacket;
+import com.imjustdoom.doomsmarkers.network.listener.SyncMarkerPacket;
 import io.netty.buffer.Unpooled;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;

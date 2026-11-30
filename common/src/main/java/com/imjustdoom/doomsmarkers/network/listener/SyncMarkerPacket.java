@@ -1,4 +1,4 @@
-package com.imjustdoom.doomsmarkers.network.packet;
+package com.imjustdoom.doomsmarkers.network.listener;
 
 import com.imjustdoom.doomsmarkers.DoomsMarkers;
 import com.imjustdoom.doomsmarkers.DoomsMarkersClient;
@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import java.util.List;
 
 public class SyncMarkerPacket implements PacketHandler {
-    public static final ResourceLocation SYNC_MARKER_PACKET = new ResourceLocation("doomsmarkers", "sync");
+    public static final ResourceLocation SYNC_MARKER_PACKET = ResourceLocation.fromNamespaceAndPath("doomsmarkers", "sync");
 
     @Override
     public ResourceLocation getId() {

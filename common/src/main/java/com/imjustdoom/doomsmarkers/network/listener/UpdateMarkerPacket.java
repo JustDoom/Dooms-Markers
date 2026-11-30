@@ -1,4 +1,4 @@
-package com.imjustdoom.doomsmarkers.network.packet;
+package com.imjustdoom.doomsmarkers.network.listener;
 
 import com.imjustdoom.doomsmarkers.Marker;
 import com.imjustdoom.doomsmarkers.ServerPlayerInterface;
@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 public class UpdateMarkerPacket implements PacketHandler {
-    public static final ResourceLocation UPDATE_MARKER_PACKET = new ResourceLocation("doomsmarkers", "update");
+    public static final ResourceLocation UPDATE_MARKER_PACKET = ResourceLocation.fromNamespaceAndPath("doomsmarkers", "update");
 
     @Override
     public ResourceLocation getId() {

@@ -1,4 +1,4 @@
-package com.imjustdoom.doomsmarkers.network.packet;
+package com.imjustdoom.doomsmarkers.network.listener;
 
 import com.imjustdoom.doomsmarkers.*;
 import com.imjustdoom.doomsmarkers.network.PacketHandler;
@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 public class AddMarkerPacket implements PacketHandler {
-    public static final ResourceLocation ADD_MARKER_PACKET = new ResourceLocation("doomsmarkers", "add");
+    public static final ResourceLocation ADD_MARKER_PACKET = ResourceLocation.fromNamespaceAndPath("doomsmarkers", "add");
 
     @Override
     public ResourceLocation getId() {

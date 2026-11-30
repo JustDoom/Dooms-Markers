@@ -1,4 +1,4 @@
-package com.imjustdoom.doomsmarkers.network.packet;
+package com.imjustdoom.doomsmarkers.network.listener;
 
 import com.imjustdoom.doomsmarkers.DoomsMarkersClient;
 import com.imjustdoom.doomsmarkers.Marker;
@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import java.util.UUID;
 
 public class DeleteMarkerPacket implements PacketHandler {
-    public static final ResourceLocation DELETE_MARKER_PACKET = new ResourceLocation("doomsmarkers", "delete");
+    public static final ResourceLocation DELETE_MARKER_PACKET = ResourceLocation.fromNamespaceAndPath("doomsmarkers", "delete");
 
     @Override
     public ResourceLocation getId() {

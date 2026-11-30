@@ -3,14 +3,14 @@ package com.imjustdoom.doomsmarkers.mixin;
 import com.imjustdoom.doomsmarkers.DoomsMarkers;
 import com.imjustdoom.doomsmarkers.DoomsMarkersClient;
 import com.imjustdoom.doomsmarkers.Marker;
-import com.imjustdoom.doomsmarkers.network.packet.UpdateMarkerPacket;
+import com.imjustdoom.doomsmarkers.network.listener.UpdateMarkerPacket;
 import io.netty.buffer.Unpooled;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.world.entity.player.Inventory;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -41,7 +41,7 @@ public class ClientInventoryMixin {
         DoomsMarkersClient.KEY_USED_THIS_HOLD = true;
 
         try {
-            Tag encoded = Marker.CODEC.encodeStart(NbtOps.INSTANCE, marker).getOrThrow(false, null);
+            Tag encoded = Marker.CODEC.encodeStart(NbtOps.INSTANCE, marker).getOrThrow();
 
             CompoundTag wrapper = new CompoundTag();
             wrapper.put("data", encoded);

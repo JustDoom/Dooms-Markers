@@ -2,8 +2,8 @@ package com.imjustdoom.doomsmarkers.util;
 
 import com.imjustdoom.doomsmarkers.DoomsMarkers;
 import com.imjustdoom.doomsmarkers.Marker;
-import com.imjustdoom.doomsmarkers.network.packet.AddMarkerPacket;
-import com.imjustdoom.doomsmarkers.network.packet.DeleteMarkerPacket;
+import com.imjustdoom.doomsmarkers.network.listener.AddMarkerPacket;
+import com.imjustdoom.doomsmarkers.network.listener.DeleteMarkerPacket;
 import io.netty.buffer.Unpooled;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
