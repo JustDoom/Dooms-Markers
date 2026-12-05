@@ -69,7 +69,7 @@ public class ClientUtil {
      */
     public static boolean sendEncodedMarker(Minecraft minecraft, Marker marker, ResourceLocation packet) {
         try {
-            Tag encoded = Marker.CODEC.encodeStart(NbtOps.INSTANCE, marker).getOrThrow(false, null);
+            Tag encoded = Marker.CODEC.encodeStart(NbtOps.INSTANCE, marker).getOrThrow(null);
 
             CompoundTag wrapper = new CompoundTag();
             wrapper.put("data", encoded);

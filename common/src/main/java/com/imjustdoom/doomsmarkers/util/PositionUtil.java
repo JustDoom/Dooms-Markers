@@ -10,9 +10,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
+import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
 
@@ -41,7 +42,7 @@ public class PositionUtil {
         byte x = decoration.x();
         byte z = decoration.y();
 
-        if (decoration.type() == MapDecoration.Type.PLAYER_OFF_MAP || decoration.getType() == MapDecoration.Type.PLAYER_OFF_LIMITS) {
+        if (decoration.type() == MapDecorationTypes.PLAYER_OFF_MAP || decoration.type() == MapDecorationTypes.PLAYER_OFF_LIMITS) {
             throw new IllegalArgumentException("Cannot reverse clamped decoration: position is out of map bounds");
         }
 
@@ -61,9 +62,7 @@ public class PositionUtil {
     }
 
     public static boolean isSafeTeleportLocation(ServerLevel level, BlockPos pos) {
-        if (pos.getY() < level.getMinBuildHeight()) {
-            return false;
-        }
+        if (pos.getY() < level.getMinBuildHeight()) return false;
 
         if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
                 || !level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()) {
@@ -100,15 +99,11 @@ public class PositionUtil {
 
             ChunkAccess chunk = level.getChunk(x >> 4, z >> 4, ChunkStatus.FULL, true);
             int surfaceY = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            if (surfaceY <= level.getMinBuildHeight()) {
-                continue;
-            }
+            if (surfaceY <= level.getMinBuildHeight()) continue;
 
             BlockPos feet = new BlockPos(x, surfaceY + 1, z);
 
-            if (isSafeTeleportLocation(level, feet)) {
-                return Optional.of(feet);
-            }
+            if (isSafeTeleportLocation(level, feet)) return Optional.of(feet);
         }
 
         return Optional.empty();

@@ -55,7 +55,7 @@ public abstract class ServerPlayerMixin extends LivingEntity implements ServerPl
         }
 
         try {
-            Tag encodedList = Marker.CODEC.listOf().encodeStart(NbtOps.INSTANCE, getMarkers()).getOrThrow(false, null);
+            Tag encodedList = Marker.CODEC.listOf().encodeStart(NbtOps.INSTANCE, getMarkers()).getOrThrow(null);
             compoundTag.put("Markers", encodedList);
             DoomsMarkers.LOG.debug("Saved {} markers for {}", getMarkers().size(), player.getName().getString());
         } catch (Exception e) {
@@ -73,7 +73,7 @@ public abstract class ServerPlayerMixin extends LivingEntity implements ServerPl
 
         try {
             ListTag markersList = compoundTag.getList("Markers", Tag.TAG_COMPOUND);
-            getMarkers().addAll(Marker.CODEC.listOf().parse(NbtOps.INSTANCE, markersList).getOrThrow(false, null));
+            getMarkers().addAll(Marker.CODEC.listOf().parse(NbtOps.INSTANCE, markersList).getOrThrow(null));
             DoomsMarkers.LOG.info("Loaded {} markers for {}", getMarkers().size(), player.getName().getString());
         } catch (Exception e) {
             DoomsMarkers.LOG.error("Unable to encode the Markers: ", e);

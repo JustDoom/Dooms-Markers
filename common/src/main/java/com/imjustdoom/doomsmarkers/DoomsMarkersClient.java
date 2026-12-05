@@ -49,16 +49,12 @@ public class DoomsMarkersClient {
         Minecraft minecraft = Minecraft.getInstance();
 
         // Make sure the player exists and is in a world
-        if (minecraft.level == null || minecraft.player == null) {
-            return;
-        }
+        if (minecraft.level == null || minecraft.player == null) return;
 
         // Clear focused markers before checking for a toggle so that they won't ever be focused when toggled off
         FOCUSED_MARKER = null;
 
-        if (!TOGGLED_MARKERS) {
-            return;
-        }
+        if (!TOGGLED_MARKERS) return;
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -78,7 +74,7 @@ public class DoomsMarkersClient {
 
         long currentTime = System.currentTimeMillis();
 
-        Iterator<Marker> it = DoomsMarkersClient.MARKERS.iterator();
+        Iterator<Marker> it = MARKERS.iterator();
         while (it.hasNext()) {
             renderMarker(it, context, currentDimension, minecraft, modelView, projectionMatrix, currentTime);
         }

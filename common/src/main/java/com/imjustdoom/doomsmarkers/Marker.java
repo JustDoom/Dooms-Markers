@@ -251,12 +251,10 @@ public class Marker {
 
     public static Marker getMarkerFromBuffer(FriendlyByteBuf data) {
         CompoundTag wrapper = data.readNbt();
-        if (wrapper == null || !wrapper.contains("data", Tag.TAG_COMPOUND)) {
-            return null;
-        }
+        if (wrapper == null || !wrapper.contains("data", Tag.TAG_COMPOUND)) return null;
 
         try {
-            return Marker.CODEC.parse(NbtOps.INSTANCE, wrapper.getCompound("data")).getOrThrow(false, null);
+            return Marker.CODEC.parse(NbtOps.INSTANCE, wrapper.getCompound("data")).getOrThrow(null);
         } catch (Exception e) {
             DoomsMarkers.LOG.error("Unable to encode the Markers: ", e);
             return null;

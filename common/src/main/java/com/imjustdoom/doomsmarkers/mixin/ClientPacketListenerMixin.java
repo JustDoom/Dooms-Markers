@@ -17,9 +17,7 @@ public abstract class ClientPacketListenerMixin {
             case
         }
 
-        if (!location.getNamespace().equals("doomsmarkers")) {
-            return;
-        }
+        if (!location.getNamespace().equals("doomsmarkers")) return;
 
         PacketHandler handler = PacketRegistry.get(location);
         if (handler != null) {

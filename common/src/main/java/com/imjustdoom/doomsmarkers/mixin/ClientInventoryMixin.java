@@ -27,15 +27,11 @@ public class ClientInventoryMixin {
         }
 
         int index = (int) Math.signum(direction);
-        if (index == 0) {
-            return;
-        }
+        if (index == 0) return;
 
         Marker marker = DoomsMarkersClient.FOCUSED_MARKER;
 
-        if (!marker.canPlayerCustomise()) {
-            return;
-        }
+        if (!marker.canPlayerCustomise()) return;
 
         marker.changeIconIndex(index == -1);
         DoomsMarkersClient.KEY_USED_THIS_HOLD = true;

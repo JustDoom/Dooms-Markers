@@ -18,7 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.resources.ResourceLocation;
 
 public class DoomsMarkersFabric implements ModInitializer {
@@ -33,7 +33,7 @@ public class DoomsMarkersFabric implements ModInitializer {
         // Handle player joining and sending the markers to the client
         ServerPlayConnectionEvents.INIT.register((listener, server) -> {
             try {
-                Tag encodedList = Marker.CODEC.listOf().encodeStart(NbtOps.INSTANCE, ((ServerPlayerInterface) listener.getPlayer()).getMarkers()).getOrThrow(false, null);
+                Tag encodedList = Marker.CODEC.listOf().encodeStart(NbtOps.INSTANCE, ((ServerPlayerInterface) listener.getPlayer()).getMarkers()).getOrThrow(null);
 
                 CompoundTag wrapper = new CompoundTag();
                 wrapper.put("data", encodedList);
@@ -47,8 +47,8 @@ public class DoomsMarkersFabric implements ModInitializer {
             }
         });
 
-        ArgumentTypeRegistry.registerArgumentType(new ResourceLocation(DoomsMarkers.MOD_ID, "marker"), MarkerArgument.class, new MarkerArgumentInfo());
-        ArgumentTypeRegistry.registerArgumentType(new ResourceLocation(DoomsMarkers.MOD_ID, "marker_lite"), MarkerLiteArgument.class, new MarkerLiteArgumentInfo());
+        ArgumentTypeRegistry.registerArgumentType(ResourceLocation.fromNamespaceAndPath(DoomsMarkers.MOD_ID, "marker"), MarkerArgument.class, new MarkerArgumentInfo());
+        ArgumentTypeRegistry.registerArgumentType(ResourceLocation.fromNamespaceAndPath(DoomsMarkers.MOD_ID, "marker_lite"), MarkerLiteArgument.class, new MarkerLiteArgumentInfo());
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> Commands.register(dispatcher, registryAccess));
 
