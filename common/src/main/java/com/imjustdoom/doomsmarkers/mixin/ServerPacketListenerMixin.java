@@ -1,9 +1,7 @@
 package com.imjustdoom.doomsmarkers.mixin;
 
-import com.imjustdoom.doomsmarkers.network.PacketHandler;
-import com.imjustdoom.doomsmarkers.network.PacketRegistry;
+import com.imjustdoom.doomsmarkers.network.BiDirectionalCustomPacketPayload;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,15 +17,9 @@ public abstract class ServerPacketListenerMixin {
 
     @Inject(method = "handleCustomPayload", at = @At("HEAD"), cancellable = true)
     public void handleMyPackets(ServerboundCustomPayloadPacket packet, CallbackInfo ci) {
-        ResourceLocation location = packet.getIdentifier();
-        if (!location.getNamespace().equals("doomsmarkers")) {
-            return;
-        }
+        if (!(packet.payload() instanceof BiDirectionalCustomPacketPayload biDirectionalCustomPacketPayload)) return;
 
-        PacketHandler handler = PacketRegistry.get(location);
-        if (handler != null) {
-            handler.handle(getPlayer(), packet.getData());
-            ci.cancel();
-        }
+        biDirectionalCustomPacketPayload.handleServer(getPlayer());
+        ci.cancel();
     }
 }

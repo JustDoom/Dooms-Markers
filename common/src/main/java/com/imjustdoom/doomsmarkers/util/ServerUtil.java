@@ -1,15 +1,9 @@
 package com.imjustdoom.doomsmarkers.util;
 
-import com.imjustdoom.doomsmarkers.DoomsMarkers;
 import com.imjustdoom.doomsmarkers.Marker;
-import com.imjustdoom.doomsmarkers.network.listener.AddMarkerPacket;
-import com.imjustdoom.doomsmarkers.network.listener.DeleteMarkerPacket;
-import io.netty.buffer.Unpooled;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
+import com.imjustdoom.doomsmarkers.network.PayloadSender;
+import com.imjustdoom.doomsmarkers.network.payload.BDAddMarkerPayload;
+import com.imjustdoom.doomsmarkers.network.payload.BDDeleteMarkerPayload;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -17,34 +11,10 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public class ServerUtil {
     public static void sendMarkerToPlayer(ServerPlayer player, Marker marker) {
-        try {
-            Tag encodedMarker = Marker.CODEC.encodeStart(NbtOps.INSTANCE, marker).getOrThrow();
-
-            CompoundTag wrapper = new CompoundTag();
-            wrapper.put("data", encodedMarker);
-
-            FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-            buf.writeNbt(wrapper);
-
-            player.connection.send(new ClientboundCustomPayloadPacket(AddMarkerPacket.ADD_MARKER_PACKET, buf));
-        } catch (Exception e) {
-            DoomsMarkers.LOG.error("Unable to encode the Markers: ", e);
-        }
+        PayloadSender.sendToPlayer(player, new BDAddMarkerPayload(marker));
     }
 
     public static void removeMarkerFromPlayer(ServerPlayer player, Marker marker) {
-        try {
-            Tag encodedMarker = Marker.CODEC.encodeStart(NbtOps.INSTANCE, marker).getOrThrow();
-
-            CompoundTag wrapper = new CompoundTag();
-            wrapper.put("data", encodedMarker);
-
-            FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-            buf.writeNbt(wrapper);
-
-            player.connection.send(new ClientboundCustomPayloadPacket(DeleteMarkerPacket.DELETE_MARKER_PACKET, buf));
-        } catch (Exception e) {
-            DoomsMarkers.LOG.error("Unable to encode the Markers: ", e);
-        }
+        PayloadSender.sendToPlayer(player, new BDDeleteMarkerPayload(marker));
     }
 }

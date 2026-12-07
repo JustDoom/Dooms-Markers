@@ -4,10 +4,9 @@ import com.imjustdoom.doomsmarkers.util.ColourUtil;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -16,7 +15,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -37,6 +35,42 @@ public class Marker {
             Codec.INT.optionalFieldOf("removeWhenNearby", -1).forGetter(Marker::getRemoveWhenNearby),
             Codec.LONG.optionalFieldOf("creationTime", 0L).forGetter(Marker::getCreationTime)
     ).apply(instance, Marker::createFromCodec));
+
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<Float>> FLOAT_LIST = ByteBufCodecs.collection(ArrayList::new, ByteBufCodecs.FLOAT);
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, Marker> STREAM_CODEC = new StreamCodec<>() {
+        @Override
+        public Marker decode(RegistryFriendlyByteBuf buf) {
+            return Marker.createFromCodec(
+                    UUIDUtil.STREAM_CODEC.decode(buf),
+                    ByteBufCodecs.STRING_UTF8.decode(buf),
+                    ByteBufCodecs.fromCodec(Vec3.CODEC).decode(buf),
+                    ByteBufCodecs.collection(ArrayList::new, ByteBufCodecs.FLOAT).decode(buf),
+                    Optional.empty(),
+                    0,
+                    ItemStack.OPTIONAL_STREAM_CODEC.decode(buf),
+                    ByteBufCodecs.fromCodec(Level.RESOURCE_KEY_CODEC).decode(buf),
+                    ByteBufCodecs.BYTE.decode(buf) != 0,
+                    ByteBufCodecs.BOOL.decode(buf),
+                    ByteBufCodecs.VAR_INT.decode(buf),
+                    ByteBufCodecs.VAR_LONG.decode(buf));
+        }
+
+        @Override
+        public void encode(RegistryFriendlyByteBuf buf, Marker marker) {
+            UUIDUtil.STREAM_CODEC.encode(buf, marker.getUuid());
+            ByteBufCodecs.STRING_UTF8.encode(buf, marker.getType());
+            ByteBufCodecs.fromCodec(Vec3.CODEC).encode(buf, marker.getPosition());
+            FLOAT_LIST.encode(buf, marker.getColour());
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, marker.getItemIcon());
+            ByteBufCodecs.fromCodec(Level.RESOURCE_KEY_CODEC).encode(buf, marker.getDimension());
+            ByteBufCodecs.BYTE.encode(buf, (byte) (marker.canPlayerRemove() ? 1 : 0));
+            ByteBufCodecs.BOOL.encode(buf, marker.canPlayerCustomise());
+            ByteBufCodecs.VAR_INT.encode(buf, marker.getRemoveWhenNearby());
+            ByteBufCodecs.VAR_LONG.encode(buf, marker.getCreationTime());
+        }
+    };
+
 
     private UUID uuid;
     private String type; // This is a manual id/type used mainly for modpack devs. It can specify the type of marker. Does not need to be unique
@@ -117,11 +151,11 @@ public class Marker {
         return this.icon;
     }
 
-    public void setIcon(@Nonnull MarkerIcon icon) {
+    public void setIcon(MarkerIcon icon) {
         setIcon(icon, false);
     }
 
-    public void setIcon(@Nonnull MarkerIcon icon, boolean setIndex) {
+    public void setIcon(MarkerIcon icon, boolean setIndex) {
         this.icon = icon;
         if (setIndex) this.iconIndex = Markers.MARKER_ICONS.indexOf(icon);
     }
@@ -151,7 +185,11 @@ public class Marker {
         return this.itemIcon;
     }
 
-    public void setItemIcon(@Nonnull Item itemIcon) {
+    private byte getPermissionFlags() {
+        return (byte) ((this.canPlayerRemove ? 1 : 0) | (this.canPlayerCustomise ? 2 : 0));
+    }
+
+    public void setItemIcon(Item itemIcon) {
         this.itemIcon = new ItemStack(itemIcon);
     }
 
@@ -247,17 +285,5 @@ public class Marker {
         if (index == -1) return Markers.CUSTOM_ITEM;
         if (index < 0 || index >= Markers.MARKER_ICONS.size()) return Markers.DOT;
         return Markers.MARKER_ICONS.get(index);
-    }
-
-    public static Marker getMarkerFromBuffer(FriendlyByteBuf data) {
-        CompoundTag wrapper = data.readNbt();
-        if (wrapper == null || !wrapper.contains("data", Tag.TAG_COMPOUND)) return null;
-
-        try {
-            return Marker.CODEC.parse(NbtOps.INSTANCE, wrapper.getCompound("data")).getOrThrow(null);
-        } catch (Exception e) {
-            DoomsMarkers.LOG.error("Unable to encode the Markers: ", e);
-            return null;
-        }
     }
 }

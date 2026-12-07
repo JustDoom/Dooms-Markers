@@ -1,5 +1,7 @@
 package com.imjustdoom.doomsmarkers;
 
+import com.imjustdoom.doomsmarkers.network.PayloadSender;
+import com.imjustdoom.doomsmarkers.network.payload.BDDeleteMarkerPayload;
 import com.imjustdoom.doomsmarkers.util.ClientUtil;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -113,7 +115,7 @@ public class DoomsMarkersClient {
                 marker.setRemoveArmed(true);
             } else if (marker.isRemoveArmed()) {
                 it.remove();
-                ClientUtil.sendRemoveMarker(minecraft, marker);
+                PayloadSender.sendToServer(new BDDeleteMarkerPayload(marker));
                 return;
             }
         }
@@ -143,7 +145,7 @@ public class DoomsMarkersClient {
                     KEY_USED_THIS_HOLD = true;
 
                     it.remove();
-                    ClientUtil.sendRemoveMarker(minecraft, marker);
+                    PayloadSender.sendToServer(new BDDeleteMarkerPayload(marker));
                     return;
                 } else if (minecraft.options.keyPickItem.consumeClick()) {
                     if (!marker.canPlayerCustomise()) {
@@ -156,11 +158,11 @@ public class DoomsMarkersClient {
                         return;
                     }
 
-                    ClientUtil.sendUpdateColour(minecraft, marker, dye);
+                    ClientUtil.sendUpdateColour(marker, dye);
                 }
             } else if (DELETE_MARKER_MAPPING.isDown() && DELETE_MARKER_MAPPING.consumeClick() && marker.canPlayerRemove()) {
                 it.remove();
-                ClientUtil.sendRemoveMarker(minecraft, marker);
+                PayloadSender.sendToServer(new BDDeleteMarkerPayload(marker));
                 return;
             }
         }
@@ -219,13 +221,12 @@ public class DoomsMarkersClient {
 
             // Normal texture rendering does not properly respect the shader colour
             Matrix4f matrix = pose.last().pose();
-            BufferBuilder buffer = Tesselator.getInstance().getBuilder();
-            buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            buffer.vertex(matrix, 0, 16, 0).uv(0, 1).color(r, g, b, alpha).endVertex();
-            buffer.vertex(matrix, 16, 16, 0).uv(1, 1).color(r, g, b, alpha).endVertex();
-            buffer.vertex(matrix, 16, 0, 0).uv(1, 0).color(r, g, b, alpha).endVertex();
-            buffer.vertex(matrix, 0, 0, 0).uv(0, 0).color(r, g, b, alpha).endVertex();
-            BufferUploader.drawWithShader(buffer.end());
+            BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            buffer.addVertex(matrix, 0, 16, 0).setUv(0, 1).setColor(r, g, b, alpha);
+            buffer.addVertex(matrix, 16, 16, 0).setUv(1, 1).setColor(r, g, b, alpha);
+            buffer.addVertex(matrix, 16, 0, 0).setUv(1, 0).setColor(r, g, b, alpha);
+            buffer.addVertex(matrix, 0, 0, 0).setUv(0, 0).setColor(r, g, b, alpha);
+            BufferUploader.drawWithShader(buffer.build());
         }
 
         Font font = minecraft.font;

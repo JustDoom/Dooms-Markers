@@ -187,7 +187,7 @@ public class MarkerLiteParser {
         ResourceKey<Level> dimensionKey = ResourceKey.create(Registries.DIMENSION, resourceLocation);
 
         try {
-            HolderLookup<Level> dimensionRegistry = this.commandBuildContext.holderLookup(Registries.DIMENSION);
+            HolderLookup.RegistryLookup<Level> dimensionRegistry = this.commandBuildContext.lookupOrThrow(Registries.DIMENSION);
             if (dimensionRegistry.get(dimensionKey).isEmpty()) {
                 this.reader.setCursor(start);
                 throw ERROR_UNKNOWN_DIMENSION.createWithContext(this.reader, dimension);

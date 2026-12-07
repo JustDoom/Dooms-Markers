@@ -1,16 +1,10 @@
 package com.imjustdoom.doomsmarkers.mixin;
 
-import com.imjustdoom.doomsmarkers.DoomsMarkers;
 import com.imjustdoom.doomsmarkers.DoomsMarkersClient;
 import com.imjustdoom.doomsmarkers.Marker;
-import com.imjustdoom.doomsmarkers.network.listener.UpdateMarkerPacket;
-import io.netty.buffer.Unpooled;
+import com.imjustdoom.doomsmarkers.network.PayloadSender;
+import com.imjustdoom.doomsmarkers.network.payload.BDUpdateMarkerPayload;
 import net.minecraft.client.Minecraft;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.world.entity.player.Inventory;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -36,18 +30,7 @@ public class ClientInventoryMixin {
         marker.changeIconIndex(index == -1);
         DoomsMarkersClient.KEY_USED_THIS_HOLD = true;
 
-        try {
-            Tag encoded = Marker.CODEC.encodeStart(NbtOps.INSTANCE, marker).getOrThrow();
-
-            CompoundTag wrapper = new CompoundTag();
-            wrapper.put("data", encoded);
-
-            FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-            buf.writeNbt(wrapper);
-            Minecraft.getInstance().player.connection.send(new ServerboundCustomPayloadPacket(UpdateMarkerPacket.UPDATE_MARKER_PACKET, buf));
-        } catch (Exception e) {
-            DoomsMarkers.LOG.error("Unable to encode the Markers: ", e);
-        }
+        PayloadSender.sendToServer(new BDUpdateMarkerPayload(marker));
 
         ci.cancel();
     }

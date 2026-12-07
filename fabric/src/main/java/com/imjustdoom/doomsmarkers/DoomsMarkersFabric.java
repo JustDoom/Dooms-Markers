@@ -5,8 +5,7 @@ import com.imjustdoom.doomsmarkers.command.argument.MarkerArgument;
 import com.imjustdoom.doomsmarkers.command.argument.MarkerArgumentInfo;
 import com.imjustdoom.doomsmarkers.command.argument.MarkerLiteArgument;
 import com.imjustdoom.doomsmarkers.command.argument.MarkerLiteArgumentInfo;
-import com.imjustdoom.doomsmarkers.network.listener.SyncMarkerPacket;
-import io.netty.buffer.Unpooled;
+import com.imjustdoom.doomsmarkers.network.payload.ClientboundMarkerSyncPayload;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -14,12 +13,10 @@ import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.resources.ResourceLocation;
+
+import java.util.List;
 
 public class DoomsMarkersFabric implements ModInitializer {
     @Override
@@ -32,19 +29,8 @@ public class DoomsMarkersFabric implements ModInitializer {
 
         // Handle player joining and sending the markers to the client
         ServerPlayConnectionEvents.INIT.register((listener, server) -> {
-            try {
-                Tag encodedList = Marker.CODEC.listOf().encodeStart(NbtOps.INSTANCE, ((ServerPlayerInterface) listener.getPlayer()).getMarkers()).getOrThrow(null);
-
-                CompoundTag wrapper = new CompoundTag();
-                wrapper.put("data", encodedList);
-
-                FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-                buf.writeNbt(wrapper);
-
-                listener.send(new ClientboundCustomPayloadPacket(SyncMarkerPacket.SYNC_MARKER_PACKET, buf));
-            } catch (Exception e) {
-                DoomsMarkers.LOG.error("Unable to encode the Markers: ", e);
-            }
+            final List<Marker> markers = ((ServerPlayerInterface) listener.getPlayer()).getMarkers();
+            listener.send(new ClientboundCustomPayloadPacket(new ClientboundMarkerSyncPayload(markers)));
         });
 
         ArgumentTypeRegistry.registerArgumentType(ResourceLocation.fromNamespaceAndPath(DoomsMarkers.MOD_ID, "marker"), MarkerArgument.class, new MarkerArgumentInfo());

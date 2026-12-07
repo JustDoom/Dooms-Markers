@@ -6,12 +6,14 @@
   "compatibilityLevel": "JAVA_18",
   "mixins": [
     "ServerPacketListenerMixin",
-    "ServerPlayerMixin"
+    "ServerPlayerMixin",
+    "ServerboundCustomPayloadPacketMixin"
   ],
   "client": [
-    "ClientPacketListenerMixin",
     "ClientInventoryMixin",
-    "ClientMinecraftMixin"
+    "ClientMinecraftMixin",
+    "ClientPacketListenerMixin",
+    "ClientboundCustomPayloadPacketMixin"
   ],
   "server": [
   ],

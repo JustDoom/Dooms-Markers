@@ -1,7 +1,7 @@
 package com.imjustdoom.doomsmarkers;
 
 
-import com.imjustdoom.doomsmarkers.payload.ClientboundMarkerSyncPayload;
+import com.imjustdoom.doomsmarkers.network.payload.ClientboundMarkerSyncPayload;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;

@@ -3,15 +3,12 @@ package com.imjustdoom.doomsmarkers.mixin;
 import com.imjustdoom.doomsmarkers.DoomsMarkersClient;
 import com.imjustdoom.doomsmarkers.Marker;
 import com.imjustdoom.doomsmarkers.Markers;
-import com.imjustdoom.doomsmarkers.network.listener.AddMarkerPacket;
-import com.imjustdoom.doomsmarkers.network.listener.CalculateMapMarkerPacket;
-import com.imjustdoom.doomsmarkers.util.ClientUtil;
-import io.netty.buffer.Unpooled;
+import com.imjustdoom.doomsmarkers.network.PayloadSender;
+import com.imjustdoom.doomsmarkers.network.payload.BDAddMarkerPayload;
+import com.imjustdoom.doomsmarkers.network.payload.ServerboundCalculateMapPayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -52,11 +49,12 @@ public abstract class ClientMinecraftMixin {
         if (this.doomsMarkers$markerDownLast && !currentDown && !DoomsMarkersClient.KEY_USED_THIS_HOLD && DoomsMarkersClient.TOGGLED_MARKERS) {
             ItemStack itemStack = minecraft.player.getItemInHand(minecraft.player.getUsedItemHand());
             if (itemStack.getItem() == Items.FILLED_MAP) {
-                minecraft.player.connection.send(new ServerboundCustomPayloadPacket(CalculateMapMarkerPacket.CALCULATE_MAP_MARKER_PACKET, new FriendlyByteBuf(Unpooled.buffer())));
+                PayloadSender.sendToServer(new ServerboundCalculateMapPayload());
             } else {
                 Vec3 pos = minecraft.player.position();
                 Marker marker = new Marker("player_made", new Vec3(pos.x, pos.y + 0.75f, pos.z), List.of(1f, 1f, 1f, 1f), Markers.DOT, Items.AIR, minecraft.player.level().dimension(), true, true, -1);
-                ClientUtil.sendEncodedMarker(minecraft, marker, AddMarkerPacket.ADD_MARKER_PACKET);
+
+                PayloadSender.sendToServer(new BDAddMarkerPayload(marker));
             }
         }
 

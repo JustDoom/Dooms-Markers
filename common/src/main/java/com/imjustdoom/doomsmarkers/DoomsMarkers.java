@@ -1,7 +1,5 @@
 package com.imjustdoom.doomsmarkers;
 
-import com.imjustdoom.doomsmarkers.network.PacketRegistry;
-import com.imjustdoom.doomsmarkers.network.listener.*;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Logger;
@@ -31,11 +29,5 @@ public class DoomsMarkers {
             default:
                 break;
         }
-
-        PacketRegistry.register(new AddMarkerPacket());
-        PacketRegistry.register(new CalculateMapMarkerPacket());
-        PacketRegistry.register(new DeleteMarkerPacket());
-        PacketRegistry.register(new SyncMarkerPacket());
-        PacketRegistry.register(new UpdateMarkerPacket());
     }
 }
