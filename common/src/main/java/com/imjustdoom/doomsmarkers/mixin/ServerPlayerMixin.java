@@ -36,9 +36,7 @@ public abstract class ServerPlayerMixin extends LivingEntity implements ServerPl
 
     @Inject(method = "die", at = @At(value = "TAIL"))
     public void onDeath(DamageSource damageSource, CallbackInfo ci) {
-        if (level().isClientSide() || !Config.get().deathMarkers.enabled) {
-            return;
-        }
+        if (level().isClientSide() || !Config.get().deathMarkers.enabled) return;
 
         Marker marker = new Marker("player_death", new Vec3(position().x, position().y + 0.75f, position().z), List.of(1f, 1f, 1f, 1f), Markers.DEATH, Items.AIR, level().dimension(), true, false, Config.get().deathMarkers.distance);
         getMarkers().add(marker);

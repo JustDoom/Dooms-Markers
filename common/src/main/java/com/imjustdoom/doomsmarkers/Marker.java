@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,9 +27,9 @@ public class Marker {
             Codec.STRING.optionalFieldOf("type", "player_made").forGetter(Marker::getType),
             Vec3.CODEC.fieldOf("position").forGetter(Marker::getPosition),
             Codec.FLOAT.listOf().fieldOf("colour").forGetter(Marker::getColour),
-            Codec.STRING.optionalFieldOf("icon").forGetter(marker -> Optional.of(marker.getIcon().name())), // Optional so it is compatible with old worlds
+            Codec.STRING.optionalFieldOf("icon").forGetter(marker -> Optional.of(marker.getIcon().name())), // Optional field so it is compatible with old worlds (Not actually optional)
             Codec.INT.optionalFieldOf("iconIndex", -1).forGetter(marker -> -1), // Handle the old icon saving system
-            ItemStack.CODEC.fieldOf("itemIcon").forGetter(Marker::getItemIcon),
+            ItemStack.OPTIONAL_CODEC.fieldOf("itemIcon").forGetter(Marker::getItemIcon),
             Level.RESOURCE_KEY_CODEC.optionalFieldOf("dimension", Level.OVERWORLD).forGetter(Marker::getDimension),
             Codec.BOOL.optionalFieldOf("canPlayerRemove", true).forGetter(Marker::canPlayerRemove),
             Codec.BOOL.optionalFieldOf("canPlayerCustomise", true).forGetter(Marker::canPlayerCustomise),
@@ -40,14 +41,14 @@ public class Marker {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Marker> STREAM_CODEC = new StreamCodec<>() {
         @Override
-        public Marker decode(RegistryFriendlyByteBuf buf) {
+        public Marker decode(@NotNull RegistryFriendlyByteBuf buf) {
             return Marker.createFromCodec(
                     UUIDUtil.STREAM_CODEC.decode(buf),
                     ByteBufCodecs.STRING_UTF8.decode(buf),
                     ByteBufCodecs.fromCodec(Vec3.CODEC).decode(buf),
                     ByteBufCodecs.collection(ArrayList::new, ByteBufCodecs.FLOAT).decode(buf),
-                    Optional.empty(),
-                    0,
+                    Optional.of(ByteBufCodecs.STRING_UTF8.decode(buf)),
+                    -1,
                     ItemStack.OPTIONAL_STREAM_CODEC.decode(buf),
                     ByteBufCodecs.fromCodec(Level.RESOURCE_KEY_CODEC).decode(buf),
                     ByteBufCodecs.BYTE.decode(buf) != 0,
@@ -57,11 +58,12 @@ public class Marker {
         }
 
         @Override
-        public void encode(RegistryFriendlyByteBuf buf, Marker marker) {
+        public void encode(@NotNull RegistryFriendlyByteBuf buf, Marker marker) {
             UUIDUtil.STREAM_CODEC.encode(buf, marker.getUuid());
             ByteBufCodecs.STRING_UTF8.encode(buf, marker.getType());
             ByteBufCodecs.fromCodec(Vec3.CODEC).encode(buf, marker.getPosition());
             FLOAT_LIST.encode(buf, marker.getColour());
+            ByteBufCodecs.STRING_UTF8.encode(buf, marker.getIcon().name());
             ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, marker.getItemIcon());
             ByteBufCodecs.fromCodec(Level.RESOURCE_KEY_CODEC).encode(buf, marker.getDimension());
             ByteBufCodecs.BYTE.encode(buf, (byte) (marker.canPlayerRemove() ? 1 : 0));
