@@ -7,7 +7,6 @@ import com.imjustdoom.doomsmarkers.command.argument.MarkerLiteArgumentInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.registries.Registries;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -25,12 +24,6 @@ public class DoomsMarkersForge {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         MinecraftForge.EVENT_BUS.register(ServerListener.class);
-
-        modBus.addListener((RegisterKeyMappingsEvent event) -> {
-            event.register(DoomsMarkersClient.MARKER_KEY_MAPPING);
-            event.register(DoomsMarkersClient.TOGGLE_MARKER_KEY_MAPPING);
-            event.register(DoomsMarkersClient.DELETE_MARKER_MAPPING);
-        });
 
         COMMAND_ARGUMENT_TYPES.register(modBus);
 
